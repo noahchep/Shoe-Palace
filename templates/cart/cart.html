@@ -14,8 +14,13 @@
 <h4 class="mt-3">Total: KES {{ total }}</h4>
 
 {% if items %}
-  <a href="{% url 'cart:checkout' %}" class="btn btn-dark btn-lg w-100 mt-3">Proceed to Checkout</a>
+  <div class="d-flex flex-column gap-2 mt-3 align-items-start">
+      <a href="{% url 'cart:checkout' %}" class="btn btn-success btn-lg" style="min-width: 250px;">Proceed to Checkout</a>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-dark">Continue shopping</a>
+  </div>
+{% else %}
+  <div class="mt-3">
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-dark">Continue shopping</a>
+  </div>
 {% endif %}
-
-<a href="{% url 'catalog:product_list' %}" class="btn btn-outline-dark mt-2">Continue shopping</a>
 {% endblock %}

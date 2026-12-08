@@ -18,6 +18,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 INSTALLED_APPS = [
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -29,6 +30,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -36,6 +38,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
 ]
 
 ROOT_URLCONF = 'shoepalace.urls'
@@ -95,7 +98,8 @@ EMAIL_HOST_PASSWORD = 'srzdzammrbaxeoju' # <--- The 16-letter App Password (no s
 MPESA_ENV = os.environ.get('MPESA_ENV', 'sandbox')
 MPESA_CONSUMER_KEY = os.environ.get('MPESA_CONSUMER_KEY', '')
 MPESA_CONSUMER_SECRET = os.environ.get('MPESA_CONSUMER_SECRET', '')
-MPESA_SHORTCODE = os.environ.get('MPESA_SHORTCODE', '174379')
+MPESA_SHORTCODE = os.environ.get('MPESA_SHORTCODE', '1527375')
+MPESA_TILL_NUMBER = os.environ.get('MPESA_TILL_NUMBER', '1996324')
 MPESA_PASSKEY = os.environ.get('MPESA_PASSKEY', '')
 MPESA_CALLBACK_URL = os.environ.get('MPESA_CALLBACK_URL', '')
 
@@ -105,3 +109,22 @@ LOGIN_URL = 'login'
 
 # Where to send them after a successful login (if no 'next' parameter is provided)
 LOGIN_REDIRECT_URL = 'catalog:product_list'
+
+JAZZMIN_SETTINGS = {
+    # Title & Branding
+    "site_title": "ShoePalace Admin",
+    "site_header": "ShoePalace",
+    "site_brand": "👟 ShoePalace",
+    "welcome_sign": "Welcome to the ShoePalace Dashboard",
+    "copyright": "ShoePalace Ltd",
+
+    # Sidebar & Navigation
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "order_with_respect_to": ["app", "auth", "orders"],
+
+    # UI Tweaks
+    "changeform_format": "horizontal_tabs",  # Makes forms look like tabs
+    "custom_css": "admin/admin-custom.css",  # If you want to keep your extra CSS
+}
+

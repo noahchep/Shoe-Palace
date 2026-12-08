@@ -16,8 +16,8 @@
         <form method="get" action="{% url 'catalog:product_list' %}" id="spFilterForm">
             <input type="hidden" name="q" value="{{ request.GET.q }}">
 
-            <fieldset class="sp-group">
-                <legend>Category</legend>
+            <div class="sp-group">
+                <h3 class="sp-group-title">Category</h3>
                 <label class="sp-radio">
                     <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %}>
                     <span>All Categories</span>
@@ -28,10 +28,10 @@
                     <span>{{ c.name }}</span>
                 </label>
                 {% endfor %}
-            </fieldset>
+            </div>
 
-            <fieldset class="sp-group">
-                <legend>Gender</legend>
+            <div class="sp-group">
+                <h3 class="sp-group-title">Gender</h3>
                 <label class="sp-radio">
                     <input type="radio" name="gender" value="" {% if not selected_gender %}checked{% endif %}>
                     <span>All</span>
@@ -42,20 +42,20 @@
                     <span>{{ label }}</span>
                 </label>
                 {% endfor %}
-            </fieldset>
+            </div>
 
-            <fieldset class="sp-group">
-                <legend>Brand</legend>
+            <div class="sp-group">
+                <h3 class="sp-group-title">Brand</h3>
                 <select name="brand" class="sp-select" aria-label="Brand">
                     <option value="">All Brands</option>
                     {% for b in brands %}
                     <option value="{{ b.slug }}" {% if selected_brand == b.slug %}selected{% endif %}>{{ b.name }}</option>
                     {% endfor %}
                 </select>
-            </fieldset>
+            </div>
 
-            <fieldset class="sp-group">
-                <legend>Size</legend>
+            <div class="sp-group">
+                <h3 class="sp-group-title">Size</h3>
                 <div class="sp-sizes">
                     <label class="sp-size">
                         <input type="radio" name="size" value="" {% if not selected_size %}checked{% endif %}>
@@ -68,7 +68,7 @@
                     </label>
                     {% endfor %}
                 </div>
-            </fieldset>
+            </div>
 
             <noscript><button type="submit" class="sp-btn">Apply Filters</button></noscript>
             <a href="{% url 'catalog:product_list' %}" class="sp-clear">Clear filters</a>
@@ -93,7 +93,9 @@
             </div>
         </a>
         {% empty %}
-        <p class="sp-empty">No shoes found matching your filters. <a href="{% url 'catalog:product_list' %}">Clear filters</a></p>
+       <div class="sp-group text-center">
+    <a href="{% url 'catalog:product_list' %}" class="sp-clear">Clear filters</a>
+</div>
         {% endfor %}
     </section>
 </div>

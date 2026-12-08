@@ -1,19 +1,17 @@
 import json
-
+import re
 import requests
 from django.db import transaction
 from django.db.models import F
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
-
-from . import mpesa
-
-import re
-
+from django.core.mail import send_mail
+from django.conf import settings
 from django.apps import apps
 from django.shortcuts import get_object_or_404, redirect, render
 
+from . import mpesa
 from .models import Order, OrderItem
 
 
@@ -104,12 +102,39 @@ def checkout(request):
     if request.method == 'POST':
         name = request.POST.get('full_name', '').strip()
         phone = normalize_phone(request.POST.get('phone', ''))
+        location = request.POST.get('delivery_location')
+        address = request.POST.get('delivery_address', '')
+
         if not name:
             error = 'Please enter your name.'
         elif not phone:
             error = 'Enter a valid Safaricom number, e.g. 0712345678.'
+        elif location == 'delivery' and not address:
+            error = 'Please enter your delivery address.'
         else:
-            order = Order.objects.create(full_name=name, phone=phone, total=total)
+            # Determine the fee based on the location key
+            # We extract the fee from the LOCATION_CHOICES definition string
+            fee = 0.0
+            for key, display_name in Order.LOCATION_CHOICES:
+                if key == location:
+                    match = re.search(r'KES (\d+)', display_name)
+                    if match:
+                        fee = float(match.group(1))
+                    break
+
+            if location == 'delivery':
+                fee = 5.0  # Force Home Delivery fee
+
+            grand_total = float(total) + fee
+
+            order = Order.objects.create(
+                full_name=name,
+                phone=phone,
+                total=grand_total,
+                delivery_location=location,
+                delivery_fee=fee,
+                delivery_address=address
+            )
             for i in items:
                 OrderItem.objects.create(
                     order=order, size_stock_id=i['id'], name=i['name'],
@@ -118,8 +143,10 @@ def checkout(request):
                 )
             return redirect('cart:pay', order_id=order.id)
 
+    # Pass the choices to the template to render the dropdown
+    locations = Order.LOCATION_CHOICES
     return render(request, 'cart/checkout.html',
-                  {'items': items, 'total': total, 'error': error})
+                  {'items': items, 'total': total, 'error': error, 'locations': locations})
 
 
 def pay(request, order_id):
@@ -158,6 +185,12 @@ def payment_status(request, order_id):
     return JsonResponse({'status': order.status})
 
 
+def receipt(request, order_id):
+    """View for the customer to see and print their receipt."""
+    order = get_object_or_404(Order, id=order_id)
+    return render(request, 'cart/receipt.html', {'order': order})
+
+
 @csrf_exempt
 def payment_callback(request):
     if request.method != 'POST':
@@ -172,18 +205,53 @@ def payment_callback(request):
         if data.get('ResultCode') == 0:
             items = data.get('CallbackMetadata', {}).get('Item', [])
             meta = {i.get('Name'): i.get('Value') for i in items}
+
             with transaction.atomic():
                 order.status = 'paid'
                 order.mpesa_receipt = str(meta.get('MpesaReceiptNumber', ''))
                 order.save()
+
+                # Deduct stock
                 for item in order.items.all():
                     SizeStock.objects.filter(
                         id=item.size_stock_id, stock__gte=item.quantity
                     ).update(stock=F('stock') - item.quantity)
+
+            # --- Send Email Notification ---
+            try:
+                subject = f"ShoePalace Order #{order.id} - Payment Received"
+                message = f"""
+Hello {order.full_name},
+
+Thank you for your purchase at ShoePalace!
+
+Order Summary:
+- Order Number: #{order.id}
+- Total Paid: KES {order.total}
+- M-Pesa Receipt: {order.mpesa_receipt}
+- Pickup/Delivery: {order.get_delivery_location_display()}
+{' - Address: ' + order.delivery_address if order.delivery_address else ''}
+
+You can view your receipt by clicking the link below:
+http://127.0.0.1:8000/cart/receipt/{order.id}/
+
+Thank you for shopping with us!
+ShoePalace Team
+                """
+                send_mail(
+                    subject,
+                    message,
+                    settings.EMAIL_HOST_USER,
+                    [settings.EMAIL_HOST_USER],
+                    fail_silently=True,
+                )
+            except Exception as e:
+                print(f"Email failed to send: {e}")
+            # --------------------------------
+
         else:
             order.status = 'failed'
             order.result_desc = data.get('ResultDesc', '')[:255]
             order.save()
 
     return JsonResponse({'ResultCode': 0, 'ResultDesc': 'Accepted'})
-

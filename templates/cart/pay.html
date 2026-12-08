@@ -5,7 +5,7 @@
 <p>M-Pesa number: {{ order.phone }}</p>
 
 {% if order.status == 'paid' %}
-  <div class="alert alert-success">
+  <div class="alert alert-success btn-lg w-10 mt-3">
     Payment received. Thank you, {{ order.full_name }}!
     {% if order.mpesa_receipt %}<br>M-Pesa receipt: <strong>{{ order.mpesa_receipt }}</strong>{% endif %}
   </div>
@@ -34,7 +34,7 @@
   {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
   <form method="POST">
     {% csrf_token %}
-    <button type="submit" class="btn btn-success btn-lg w-100">Pay KES {{ order.total }} with M-Pesa</button>
+    <button type="submit" class="btn btn-success btn-lg w-30">Pay KES {{ order.total }} with M-Pesa</button>
   </form>
 {% endif %}
 {% endblock %}

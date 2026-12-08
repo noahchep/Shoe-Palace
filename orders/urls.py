@@ -11,5 +11,6 @@ urlpatterns = [
     path('pay/<int:order_id>/', views.pay, name='pay'),
     path('pay/<int:order_id>/status/', views.payment_status, name='status'),
     path('payment/callback/', views.payment_callback, name='callback'),
+path('receipt/<int:order_id>/', views.receipt, name='receipt'),
 
 ]

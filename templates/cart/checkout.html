@@ -1,26 +1,116 @@
 {% extends 'base.html' %}
+
+{% block title %}Checkout - ShoePalace{% endblock %}
+
 {% block content %}
-<h2>Checkout</h2>
-{% for item in items %}
-  <div class="d-flex justify-content-between border-bottom py-2">
-    <span>{{ item.name }} ({{ item.color }}, EU {{ item.size }}) × {{ item.qty }}</span>
-    <span>KES {{ item.subtotal }}</span>
-  </div>
-{% endfor %}
-<h4 class="mt-3">Total: KES {{ total }}</h4>
+<div class="container mt-5" style="max-width: 800px;">
+    <h2 class="mb-4 fw-bold">Checkout</h2>
 
-{% if error %}<div class="alert alert-danger mt-3">{{ error }}</div>{% endif %}
+    <div class="row">
+        <!-- Left Side: Order Summary -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-3">Order Summary</h5>
+                    {% for item in items %}
+                      <div class="d-flex justify-content-between border-bottom py-2">
+                        <div>
+                            <span class="fw-semibold">{{ item.name }}</span><br>
+                            <small class="text-muted">{{ item.color }} | EU {{ item.size }} | Qty: {{ item.qty }}</small>
+                        </div>
+                        <span>KES {{ item.subtotal }}</span>
+                      </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex justify-content-between mt-3 text-muted">
+                        <span>Subtotal</span>
+                        <span>KES {{ total }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between text-muted">
+                        <span>Delivery Fee</span>
+                        <span id="display_fee">KES 1.00</span>
+                    </div>
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Total</span>
+                        <span id="display_total">KES {{ total }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<form method="POST" class="mt-3">
-  {% csrf_token %}
-  <div class="mb-3">
-    <label class="form-label fw-bold">Full name</label>
-    <input type="text" name="full_name" class="form-control" required>
-  </div>
-  <div class="mb-3">
-    <label class="form-label fw-bold">M-Pesa phone number</label>
-    <input type="tel" name="phone" class="form-control" placeholder="0712345678" required>
-  </div>
-  <button type="submit" class="btn btn-success btn-lg w-100">Continue to Payment</button>
-</form>
+        <!-- Right Side: Checkout Form -->
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    {% if error %}
+                        <div class="alert alert-danger">{{ error }}</div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Full Name</label>
+                            <input type="text" name="full_name" class="form-control" placeholder="John Doe" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">M-Pesa Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="0712345678" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="delivery_location" class="form-label fw-bold">G4S Pickup Station / Home Delivery</label>
+                            <select name="delivery_location" id="delivery_location" class="form-select" onchange="updateFees()">
+                                {% for key, name in locations %}
+                                    <option value="{{ key }}" data-fee="{{ name|slice:'-1:' }}">{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3" id="address_div" style="display: none;">
+                            <label for="delivery_address" class="form-label fw-bold">Delivery Address</label>
+                            <textarea name="delivery_address" id="delivery_address" class="form-control" rows="2" placeholder="Estate, Street, Building..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-10 mt-3">Continue to Payment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Base subtotal from Django
+    const subtotal = parseFloat("{{ total }}");
+
+    function updateFees() {
+        const select = document.getElementById('delivery_location');
+        const selectedOption = select.options[select.selectedIndex];
+        
+        // Extract the fee from the option's data-fee attribute
+        const fee = parseFloat(selectedOption.getAttribute('data-fee')) || 0;
+        const addressDiv = document.getElementById('address_div');
+
+        // Update Fee and Total Display
+        document.getElementById('display_fee').innerText = 'KES ' + fee.toFixed(2);
+        document.getElementById('display_total').innerText = 'KES ' + (subtotal + fee).toFixed(2);
+
+        // Show/Hide Address Field for Home Delivery
+        if (select.value === 'delivery') {
+            addressDiv.style.display = 'block';
+            document.getElementById('delivery_address').setAttribute('required', 'required');
+        } else {
+            addressDiv.style.display = 'none';
+            document.getElementById('delivery_address').removeAttribute('required');
+        }
+    }
+
+    // Run once on page load to set the initial fee
+    updateFees();
+</script>
 {% endblock %}

@@ -24,22 +24,26 @@ def get_access_token():
 
 def stk_push(phone, amount, reference, description):
     timestamp = timezone.localtime().strftime('%Y%m%d%H%M%S')
+
+    # Password is calculated using the STORE NUMBER
     password = base64.b64encode(
         f'{settings.MPESA_SHORTCODE}{settings.MPESA_PASSKEY}{timestamp}'.encode()
     ).decode()
+
     payload = {
-        'BusinessShortCode': settings.MPESA_SHORTCODE,
+        'BusinessShortCode': settings.MPESA_SHORTCODE,  # Store Number (1527375)
         'Password': password,
         'Timestamp': timestamp,
-        'TransactionType': 'CustomerPayBillOnline',
+        'TransactionType': 'CustomerBuyGoodsOnline',
         'Amount': int(amount),
         'PartyA': phone,
-        'PartyB': settings.MPESA_SHORTCODE,
+        'PartyB': settings.MPESA_TILL_NUMBER,  # Till Number (1996324)
         'PhoneNumber': phone,
         'CallBackURL': settings.MPESA_CALLBACK_URL,
         'AccountReference': reference[:12],
         'TransactionDesc': description[:13],
     }
+
     r = requests.post(
         f'{_base_url()}/mpesa/stkpush/v1/processrequest',
         json=payload,

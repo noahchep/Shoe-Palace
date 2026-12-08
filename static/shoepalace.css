@@ -29,8 +29,56 @@
 body {
   background-color: var(--sp-bg);
   color: var(--sp-ink);
-  font-family: 'Space Grotesk', sans-serif; /* New Font */
+  font-family: 'Space Grotesk', sans-serif;
   -webkit-font-smoothing: antialiased;
+  position: relative;
+  min-height: 100vh;
+}
+
+.sp-clear {
+  display: inline-block;
+  color: black; /* Changed to white */
+  font-size: 14px;
+  border: 1px solid #EAEAEA;
+  border-radius: 20px;
+  background: #EAEAEA;
+  text-decoration: none;
+  padding-bottom: 2px;
+  transition: all 0.2s;
+
+}
+
+.sp-clear:hover {
+  color: deepskyblue;
+  border-color: cornflowerblue;
+}
+
+/* The Blurry Background Image Layer */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1; /* Keeps it behind everything */
+
+  /* ⚠️ Make sure 'background.jpg' is in your static folder */
+  /*background-image: url('/static/background.jpg');*/
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  /* The Blur Effect */
+  filter: blur(8px);
+  -webkit-filter: blur(8px);
+
+  /* Slight darkening so white cards pop */
+  background-color: rgba(0, 0, 0, 0);
+  background-blend-mode: overlay;
+
+  /* Prevent the blur from showing white edges on the screen */
+  transform: scale(1.05);
 }
 
 /* ---------- Header ---------- */
@@ -38,9 +86,9 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(248, 249, 250, 0.85); /* Semi-transparent */
+  background: rgba(255, 255, 255, 0.85); /* Semi-transparent white */
   backdrop-filter: blur(12px);           /* Modern frosted glass effect */
-  border-bottom: 1px solid var(--sp-line);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .sp-header-inner {
@@ -118,6 +166,8 @@ body {
   justify-content: space-between;
   align-items: baseline;
   padding: 40px 0 24px;
+  color: white; /* Changed to white to stand out against blurry bg */
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 .sp-page-head h1 {
   font-size: 32px;
@@ -126,9 +176,9 @@ body {
   letter-spacing: -1px;
 }
 .sp-count {
-  color: var(--sp-brand);
+  color: white;
   font-weight: 600;
-  background: rgba(74, 58, 255, 0.1);
+  background: var(--sp-brand);
   padding: 4px 12px;
   border-radius: 20px;
 }
@@ -155,15 +205,28 @@ body {
   border-radius: var(--sp-radius-md);
   padding: 20px;
   margin: 0 0 16px;
-  box-shadow: var(--sp-shadow-sm);
+  box-shadow: var(--sp-shadow-md); /* Heavier shadow for pop */
 }
+.sp-group-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 16px 0;
+  padding: 0;
+  color: var(--sp-ink);
+  display: block;
+  width: 100%;
+}
+
+/* ⚠️ FIXED LEGEND STYLING */
 .sp-group legend {
   font-size: 16px;
   font-weight: 700;
   padding: 0;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   float: none;
-  width: auto;
+  width: 100%;
+  display: block;       /* Forces it to stay inside the box */
+  border-bottom: none;  /* Removes the default browser line */
 }
 
 /* Radio Buttons */
@@ -234,13 +297,13 @@ body {
   background: var(--sp-surface);
   border-radius: var(--sp-radius-md);
   overflow: hidden;
-  box-shadow: var(--sp-shadow-sm);
+  box-shadow: var(--sp-shadow-md);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .sp-card:hover {
   transform: translateY(-6px); /* Lifts the card up */
-  box-shadow: var(--sp-shadow-md);
+  box-shadow: 0 16px 32px rgba(0,0,0,0.15); /* Deeper shadow on hover */
 }
 
 .sp-photo {
@@ -262,7 +325,33 @@ body {
 .sp-name { font-weight: 600; font-size: 18px; }
 .sp-price { font-weight: 700; margin-top: 12px !important; color: var(--sp-brand); }
 
-.sp-empty { grid-column: 1 / -1; padding: 48px 0; color: var(--sp-soft); text-align: center; }
+.sp-empty { grid-column: 1 / -1; padding: 48px 0; color: white; text-align: center; font-size: 1.2rem; }
+
+/* ---------- Footer ---------- */
+.sp-footer {
+  text-align: center;
+  padding: 36px 16px;
+  margin-top: 48px;
+  color: black; /* White text to stand out against blur */
+  border-top: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* ---------- Bootstrap Card Override for Checkout ---------- */
+.card {
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: var(--sp-radius-md) !important;
+  box-shadow: var(--sp-shadow-md) !important;
+}
+.card-body {
+  padding: 2rem;
+}
+.form-control, .form-select {
+  padding: 12px;
+  border-radius: var(--sp-radius-sm);
+  border: 1px solid #ccc;
+}
 
 /* ---------- Responsive Design ---------- */
 @media (max-width: 1024px) {

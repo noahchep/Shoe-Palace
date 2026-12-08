@@ -1,0 +1,27 @@
+/* static/admin/admin-custom.css */
+
+/* Force Jazzmin to use ShoePalace Indigo */
+:root {
+    --primary: #4A3AFF !important;
+    --bs-primary: #4A3AFF !important;
+    --bs-primary-rgb: 74, 58, 255 !important;
+}
+
+/* Top Navbar brand text color */
+.brand-link .brand-text {
+    color: #4A3AFF !important;
+    font-weight: 700 !important;
+}
+
+/* Sidebar active state */
+.nav-sidebar .nav-link.active {
+    background-color: #4A3AFF !important;
+    color: white !important;
+}
+
+/* Buttons */
+.btn-primary, .btn-info {
+    background-color: #4A3AFF !important;
+    border-color: #4A3AFF !important;
+    color: white !important;
+}
