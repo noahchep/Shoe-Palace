@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShoePalace{% endblock %}</title>
+    <!-- Bootstrap 5 CSS (still used by cart, checkout and pay pages) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'shoepalace.css' %}" rel="stylesheet">
+</head>
+<body>
+
+<header class="sp-header">
+    <div class="sp-header-inner">
+        <a class="sp-brand" href="{% url 'catalog:product_list' %}">👟 ShoePalace</a>
+
+        <form class="sp-search" action="{% url 'catalog:product_list' %}" method="get" role="search">
+            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search shoes" aria-label="Search shoes">
+        </form>
+
+        <nav class="sp-nav" aria-label="Main">
+            {% if user.is_authenticated %}
+                <!-- Show if the user is logged in -->
+                <span style="padding: 8px 14px; color: var(--sp-soft); font-size: 14px;">
+                    Hi, {{ user.username }}
+                </span>
+                <form action="{% url 'logout' %}" method="post" style="display:inline; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:none; border:none; padding: 8px 14px; font-weight: 500; cursor:pointer; color: var(--sp-ink); font-family: inherit; font-size: inherit;">
+                        Logout
+                    </button>
+                </form>
+            {% else %}
+                <!-- Show if the user is NOT logged in -->
+                <a href="{% url 'login' %}">Login</a>
+            {% endif %}
+
+            <a href="{% url 'cart:detail' %}">Cart 🛒</a>
+        </nav>
+    </div>
+</header>
+
+<main class="{% block main_class %}container mt-4{% endblock %}">
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer class="sp-footer">
+    <p>&copy; 2026 ShoePalace. All rights reserved.</p>
+</footer>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

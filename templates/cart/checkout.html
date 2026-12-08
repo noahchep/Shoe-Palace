@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Checkout</h2>
+{% for item in items %}
+  <div class="d-flex justify-content-between border-bottom py-2">
+    <span>{{ item.name }} ({{ item.color }}, EU {{ item.size }}) × {{ item.qty }}</span>
+    <span>KES {{ item.subtotal }}</span>
+  </div>
+{% endfor %}
+<h4 class="mt-3">Total: KES {{ total }}</h4>
+
+{% if error %}<div class="alert alert-danger mt-3">{{ error }}</div>{% endif %}
+
+<form method="POST" class="mt-3">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label fw-bold">Full name</label>
+    <input type="text" name="full_name" class="form-control" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-bold">M-Pesa phone number</label>
+    <input type="tel" name="phone" class="form-control" placeholder="0712345678" required>
+  </div>
+  <button type="submit" class="btn btn-success btn-lg w-100">Continue to Payment</button>
+</form>
+{% endblock %}

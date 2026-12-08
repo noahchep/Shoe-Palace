@@ -1,0 +1,286 @@
+/* =========================================================
+   ShoePalace Storefront Styling - Unique Theme
+   ========================================================= */
+
+/* Import a unique, modern font */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Unique Brand Colors */
+  --sp-brand: #4A3AFF;        /* Royal Indigo */
+  --sp-brand-hover: #3727D9;
+  --sp-ink: #1A1A1A;          /* Softer than pure black */
+  --sp-soft: #6B6B6B;
+  --sp-bg: #F8F9FA;           /* Slightly warm off-white background */
+  --sp-surface: #FFFFFF;      /* Card/Header background */
+  --sp-line: #EAEAEA;
+
+  /* New Shape Variables */
+  --sp-radius-sm: 8px;
+  --sp-radius-md: 16px;
+  --sp-radius-lg: 24px;
+  --sp-pad: 5vw;              /* Responsive padding */
+
+  /* Shadows */
+  --sp-shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+  --sp-shadow-md: 0 12px 24px rgba(0,0,0,0.08);
+}
+
+body {
+  background-color: var(--sp-bg);
+  color: var(--sp-ink);
+  font-family: 'Space Grotesk', sans-serif; /* New Font */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Header ---------- */
+.sp-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(248, 249, 250, 0.85); /* Semi-transparent */
+  backdrop-filter: blur(12px);           /* Modern frosted glass effect */
+  border-bottom: 1px solid var(--sp-line);
+}
+
+.sp-header-inner {
+  display: grid;
+  grid-template-columns: 1fr minmax(250px, 400px) 1fr;
+  align-items: center;
+  gap: 24px;
+  height: 80px;
+  padding: 0 var(--sp-pad);
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* Updated Brand to look like a logo */
+.sp-brand {
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  color: var(--sp-ink);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-brand:hover {
+  color: var(--sp-brand);
+}
+
+/* Search Bar */
+.sp-search input {
+  width: 100%;
+  height: 48px;
+  border: 1px solid transparent;
+  outline: 0;
+  background: var(--sp-surface);
+  border-radius: var(--sp-radius-lg);
+  padding: 0 20px;
+  font-size: 15px;
+  font-family: inherit;
+  box-shadow: var(--sp-shadow-sm);
+  transition: all 0.3s ease;
+}
+.sp-search input:hover,
+.sp-search input:focus {
+  background: var(--sp-surface);
+  border-color: var(--sp-brand);
+  box-shadow: 0 0 0 4px rgba(74, 58, 255, 0.1);
+}
+
+/* Navigation */
+.sp-nav { display: flex; justify-content: flex-end; gap: 8px; }
+.sp-nav a {
+  padding: 10px 18px;
+  border-radius: var(--sp-radius-md);
+  font-weight: 500;
+  color: var(--sp-ink);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.sp-nav a:hover {
+  background: var(--sp-surface);
+  color: var(--sp-brand);
+  box-shadow: var(--sp-shadow-sm);
+}
+
+/* ---------- Catalog Page Layout ---------- */
+.sp-main {
+  padding: 0 var(--sp-pad) 48px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.sp-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 40px 0 24px;
+}
+.sp-page-head h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -1px;
+}
+.sp-count {
+  color: var(--sp-brand);
+  font-weight: 600;
+  background: rgba(74, 58, 255, 0.1);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.sp-shop {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* ---------- Sidebar / Filters ---------- */
+.sp-sidebar {
+  position: sticky;
+  top: 104px;
+  max-height: calc(100vh - 124px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.sp-group {
+  border: none;
+  background: var(--sp-surface);
+  border-radius: var(--sp-radius-md);
+  padding: 20px;
+  margin: 0 0 16px;
+  box-shadow: var(--sp-shadow-sm);
+}
+.sp-group legend {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 12px;
+  float: none;
+  width: auto;
+}
+
+/* Radio Buttons */
+.sp-radio {
+  display: block;
+  cursor: pointer;
+  padding: 6px 0;
+  font-weight: 500;
+  color: var(--sp-soft);
+  transition: color 0.2s ease;
+}
+.sp-radio input { position: absolute; opacity: 0; pointer-events: none; }
+.sp-radio span:hover { color: var(--sp-ink); }
+.sp-radio input:checked + span {
+  color: var(--sp-brand);
+  font-weight: 600;
+}
+.sp-radio input:focus-visible + span { outline: 2px solid var(--sp-brand); outline-offset: 2px; }
+
+/* Select Dropdown */
+.sp-select {
+  width: 100%; height: 44px; border: 1px solid var(--sp-line);
+  border-radius: var(--sp-radius-sm);
+  padding: 0 12px; background: var(--sp-bg); font-size: 15px; font-family: inherit;
+  cursor: pointer;
+}
+
+/* Size Buttons */
+.sp-sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sp-size { margin: 0; cursor: pointer; }
+.sp-size input { position: absolute; opacity: 0; pointer-events: none; }
+.sp-size span {
+  display: grid; place-items: center; height: 44px;
+  border: 1px solid var(--sp-line); border-radius: var(--sp-radius-sm);
+  font-size: 14px; font-weight: 500;
+  transition: all 0.2s ease;
+  background: var(--sp-bg);
+}
+.sp-size span:hover { border-color: var(--sp-ink); }
+.sp-size input:checked + span {
+  background: var(--sp-ink);
+  color: white;
+  border-color: var(--sp-ink);
+}
+.sp-size input:focus-visible + span { outline: 2px solid var(--sp-brand); outline-offset: 2px; }
+
+.sp-clear {
+  color: var(--sp-soft);
+  font-size: 14px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--sp-soft);
+  padding-bottom: 2px;
+  transition: all 0.2s;
+}
+.sp-clear:hover { color: var(--sp-brand); border-color: var(--sp-brand); }
+
+/* ---------- Product Grid ---------- */
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 32px 24px;
+}
+
+.sp-card {
+  display: block;
+  color: var(--sp-ink);
+  text-decoration: none;
+  background: var(--sp-surface);
+  border-radius: var(--sp-radius-md);
+  overflow: hidden;
+  box-shadow: var(--sp-shadow-sm);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sp-card:hover {
+  transform: translateY(-6px); /* Lifts the card up */
+  box-shadow: var(--sp-shadow-md);
+}
+
+.sp-photo {
+  background: #F0F0F0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+.sp-photo img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.4s ease; /* Smooth zoom effect */
+}
+.sp-card:hover .sp-photo img {
+  transform: scale(1.05); /* Zooms the shoe image slightly */
+}
+
+.sp-meta { padding: 20px; }
+.sp-meta p { margin: 0; }
+.sp-brandline { color: var(--sp-soft); font-size: 14px; margin-bottom: 4px !important; }
+.sp-name { font-weight: 600; font-size: 18px; }
+.sp-price { font-weight: 700; margin-top: 12px !important; color: var(--sp-brand); }
+
+.sp-empty { grid-column: 1 / -1; padding: 48px 0; color: var(--sp-soft); text-align: center; }
+
+/* ---------- Responsive Design ---------- */
+@media (max-width: 1024px) {
+  .sp-header-inner { grid-template-columns: 1fr auto; height: auto; padding: 16px var(--sp-pad); gap: 16px; }
+  .sp-search { grid-column: 1 / -1; grid-row: 2; }
+  .sp-shop { grid-template-columns: 1fr; gap: 24px; }
+  .sp-sidebar {
+    display: none;
+    position: static;
+    max-height: none;
+    padding-bottom: 12px;
+  }
+  .sp-sidebar.sp-open { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .sp-group { margin-bottom: 0; }
+}
+
+@media (max-width: 600px) {
+  .sp-grid { grid-template-columns: 1fr; gap: 16px; }
+  .sp-page-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .sp-nav a { padding: 8px 12px; font-size: 14px; }
+}

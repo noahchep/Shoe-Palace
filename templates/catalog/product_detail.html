@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ shoe.name }} - ShoePalace{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'catalog:product_list' %}">Home</a></li>
+    <li class="breadcrumb-item"><a href="#">{{ shoe.brand.name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ shoe.name }}</li>
+  </ol>
+</nav>
+
+<div class="row mt-3">
+    <!-- Images -->
+    <div class="col-md-6 mb-4">
+        {% if variants.first.image %}
+            <img src="{{ variants.first.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ shoe.name }}">
+        {% else %}
+            <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+                No Image Available
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Details & Size Selection -->
+    <div class="col-md-6">
+        <h6 class="text-muted text-uppercase fw-bold">{{ shoe.brand.name }}</h6>
+        <h1 class="display-5 fw-bold">{{ shoe.name }}</h1>
+        <p class="text-muted">{{ shoe.category.name }} • {{ shoe.get_gender_display }}</p>
+
+        <h2 class="text-success fw-bold mb-4">KES {{ variants.first.price|default:shoe.base_price }}</h2>
+
+        <p>{{ shoe.description|default:"No description available." }}</p>
+
+        <hr>
+
+        <form method="POST" action="{% url 'cart:add' %}" id="add-to-cart-form">
+            {% csrf_token %}
+
+            <!-- Color Variants -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">Colorway</label>
+                <div class="d-flex gap-2">
+                    {% for variant in variants %}
+                    <input type="radio" class="btn-check variant-radio" name="variant"
+                           id="variant-{{ variant.id }}" value="{{ variant.id }}"
+                           {% if forloop.first %}checked{% endif %}>
+                    <label class="btn btn-outline-dark" for="variant-{{ variant.id }}">{{ variant.color }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Sizes: one group per variant, only the selected colorway is shown -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">Size (EU)</label>
+                {% for variant in variants %}
+                <div class="size-group d-flex flex-wrap gap-2 {% if not forloop.first %}d-none{% endif %}"
+                     data-variant="{{ variant.id }}">
+                    {% for size in variant.sizes.all %}
+                        <input type="radio" class="btn-check" name="size_stock_id"
+                               id="size-{{ size.id }}" value="{{ size.id }}"
+                               {% if size.stock == 0 %}disabled{% endif %}
+                               {% if not forloop.parentloop.first %}disabled data-hidden-group="1"{% endif %}>
+                        <label class="btn btn-outline-dark {% if size.stock == 0 %}text-decoration-line-through text-muted{% endif %}"
+                               for="size-{{ size.id }}">
+                            {{ size.size }}
+                            {% if size.stock < 5 and size.stock > 0 %}
+                                <span class="badge bg-danger ms-1">Low Stock</span>
+                            {% elif size.stock == 0 %}
+                                <span class="badge bg-secondary ms-1">Sold Out</span>
+                            {% endif %}
+                        </label>
+                    {% empty %}
+                        <span class="text-muted">No sizes available.</span>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Quantity -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">Quantity</label>
+                <input type="number" name="quantity" class="form-control" value="1" min="1" max="10" style="max-width: 100px;">
+            </div>
+
+            <button type="submit" class="btn btn-dark btn-lg w-100 mt-3">Add to Cart 🛒</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Show only the sizes for the selected colorway
+    const groups = document.querySelectorAll('.size-group');
+
+    function showVariant(variantId) {
+        groups.forEach(group => {
+            const active = group.dataset.variant === variantId;
+            group.classList.toggle('d-none', !active);
+            group.querySelectorAll('input[name="size_stock_id"]').forEach(input => {
+                const soldOut = input.nextElementSibling.textContent.includes('Sold Out');
+                input.disabled = !active || soldOut;
+                if (!active) input.checked = false;
+            });
+        });
+    }
+
+    document.querySelectorAll('.variant-radio').forEach(radio => {
+        radio.addEventListener('change', () => showVariant(radio.value));
+    });
+
+    // Require a size before submitting (hidden groups are disabled, so required can't be used)
+    document.getElementById('add-to-cart-form').addEventListener('submit', function (e) {
+        if (!document.querySelector('input[name="size_stock_id"]:checked')) {
+            e.preventDefault();
+            alert('Please select a size!');
+        }
+    });
+</script>
+{% endblock %}

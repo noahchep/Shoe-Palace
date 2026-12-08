@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Order #{{ order.id }}</h2>
+<p>Total: <strong>KES {{ order.total }}</strong></p>
+<p>M-Pesa number: {{ order.phone }}</p>
+
+{% if order.status == 'paid' %}
+  <div class="alert alert-success">
+    Payment received. Thank you, {{ order.full_name }}!
+    {% if order.mpesa_receipt %}<br>M-Pesa receipt: <strong>{{ order.mpesa_receipt }}</strong>{% endif %}
+  </div>
+  <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-dark">Continue shopping</a>
+
+{% elif waiting %}
+  <div class="alert alert-info">
+    <div class="spinner-border spinner-border-sm me-2"></div>
+    Check your phone and enter your M-Pesa PIN to complete the payment.
+  </div>
+  <script>
+    const statusUrl = "{% url 'cart:status' order.id %}";
+    const pageUrl = "{% url 'cart:pay' order.id %}";
+    const timer = setInterval(async () => {
+      try {
+        const d = await (await fetch(statusUrl)).json();
+        if (d.status !== 'pending') { clearInterval(timer); window.location.href = pageUrl; }
+      } catch (e) {}
+    }, 3000);
+  </script>
+
+{% else %}
+  {% if order.status == 'failed' %}
+    <div class="alert alert-danger">Payment failed{% if order.result_desc %}: {{ order.result_desc }}{% endif %}. You can try again.</div>
+  {% endif %}
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+  <form method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success btn-lg w-100">Pay KES {{ order.total }} with M-Pesa</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block main_class %}sp-main{% endblock %}
+
+{% block content %}
+<div class="sp-page-head">
+    <h1>Latest Drops <span class="sp-count">({{ shoes|length }})</span></h1>
+    <button type="button" class="sp-toggle-filters" onclick="document.getElementById('spFilters').classList.toggle('sp-open')">
+        Filters
+    </button>
+</div>
+
+<div class="sp-shop">
+    <!-- Sidebar filters: same GET fields as before, now auto-apply on change -->
+    <aside id="spFilters" class="sp-sidebar" aria-label="Filters">
+        <form method="get" action="{% url 'catalog:product_list' %}" id="spFilterForm">
+            <input type="hidden" name="q" value="{{ request.GET.q }}">
+
+            <fieldset class="sp-group">
+                <legend>Category</legend>
+                <label class="sp-radio">
+                    <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %}>
+                    <span>All Categories</span>
+                </label>
+                {% for c in categories %}
+                <label class="sp-radio">
+                    <input type="radio" name="category" value="{{ c.slug }}" {% if selected_category == c.slug %}checked{% endif %}>
+                    <span>{{ c.name }}</span>
+                </label>
+                {% endfor %}
+            </fieldset>
+
+            <fieldset class="sp-group">
+                <legend>Gender</legend>
+                <label class="sp-radio">
+                    <input type="radio" name="gender" value="" {% if not selected_gender %}checked{% endif %}>
+                    <span>All</span>
+                </label>
+                {% for value, label in genders %}
+                <label class="sp-radio">
+                    <input type="radio" name="gender" value="{{ value }}" {% if selected_gender == value %}checked{% endif %}>
+                    <span>{{ label }}</span>
+                </label>
+                {% endfor %}
+            </fieldset>
+
+            <fieldset class="sp-group">
+                <legend>Brand</legend>
+                <select name="brand" class="sp-select" aria-label="Brand">
+                    <option value="">All Brands</option>
+                    {% for b in brands %}
+                    <option value="{{ b.slug }}" {% if selected_brand == b.slug %}selected{% endif %}>{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </fieldset>
+
+            <fieldset class="sp-group">
+                <legend>Size</legend>
+                <div class="sp-sizes">
+                    <label class="sp-size">
+                        <input type="radio" name="size" value="" {% if not selected_size %}checked{% endif %}>
+                        <span>Any</span>
+                    </label>
+                    {% for s in sizes %}
+                    <label class="sp-size">
+                        <input type="radio" name="size" value="{{ s }}" {% if selected_size == s %}checked{% endif %}>
+                        <span>{{ s }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <noscript><button type="submit" class="sp-btn">Apply Filters</button></noscript>
+            <a href="{% url 'catalog:product_list' %}" class="sp-clear">Clear filters</a>
+        </form>
+    </aside>
+
+    <!-- Product grid -->
+    <section class="sp-grid" aria-label="Products">
+        {% for shoe in shoes %}
+        <a class="sp-card" href="{% url 'catalog:product_detail' shoe.slug %}">
+            <div class="sp-photo">
+                {% if shoe.variants.first.image %}
+                    <img src="{{ shoe.variants.first.image.url }}" alt="{{ shoe.name }}" loading="lazy">
+                {% else %}
+                    <div class="sp-noimg">No image</div>
+                {% endif %}
+            </div>
+            <div class="sp-meta">
+                <p class="sp-brandline">{{ shoe.brand.name }}</p>
+                <p class="sp-name">{{ shoe.name }}</p>
+                <p class="sp-price">KES {{ shoe.base_price }}</p>
+            </div>
+        </a>
+        {% empty %}
+        <p class="sp-empty">No shoes found matching your filters. <a href="{% url 'catalog:product_list' %}">Clear filters</a></p>
+        {% endfor %}
+    </section>
+</div>
+
+<script>
+    // Apply filters as soon as one is changed (the form still works without JS via the noscript button)
+    document.getElementById('spFilterForm').addEventListener('change', function () { this.submit(); });
+</script>
+{% endblock %}
