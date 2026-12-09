@@ -1,0 +1,28 @@
+{% extends "admin/login.html" %}
+{% load static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'admin/css/custom_admin.css' %}">
+    <style>
+        /* Specific tweaks for the login screen */
+        body.login {
+            background: #1a1a1a !important; /* Dark background */
+        }
+        .login #container {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            padding: 20px;
+        }
+        .login #header {
+            background: transparent !important;
+            box-shadow: none !important;
+            text-align: center;
+            padding-bottom: 0 !important;
+        }
+        .login #branding h1 a {
+            color: #1a1a1a !important;
+        }
+    </style>
+{% endblock %}

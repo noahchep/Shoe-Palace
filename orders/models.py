@@ -13,6 +13,9 @@ class Order(models.Model):
     result_desc = models.CharField(max_length=255, blank=True)
     created = models.DateTimeField(auto_now_add=True)
 
+    delivery_location = models.CharField(max_length=255, blank=True,
+                                         help_text="Town, Estate, or specific delivery instructions")
+
     # ⚠️ LOCATION_CHOICES must be inside the Order class
     LOCATION_CHOICES = [
         # --- Nairobi ---

@@ -1,7 +1,5 @@
 from django.contrib import admin
 from .models import Brand, Category, Shoe, ColorVariant, SizeStock
-from orders.models import Order, OrderItem
-
 
 class SizeStockInline(admin.TabularInline):
     model = SizeStock
@@ -44,17 +42,3 @@ class SizeStockAdmin(admin.ModelAdmin):
     list_display = ("variant", "size_system", "size", "stock")
     list_filter = ("size_system",)
     search_fields = ("variant__sku", "size")
-
-
-# ---- Orders ----
-
-class OrderItemInline(admin.TabularInline):
-    model = OrderItem
-    extra = 0
-
-@admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
-    list_display = ("id", "full_name", "phone", "total", "status", "created")
-    list_filter = ("status",)
-    search_fields = ("full_name", "phone", "mpesa_receipt")
-    inlines = [OrderItemInline]

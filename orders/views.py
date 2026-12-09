@@ -102,39 +102,54 @@ def checkout(request):
     if request.method == 'POST':
         name = request.POST.get('full_name', '').strip()
         phone = normalize_phone(request.POST.get('phone', ''))
-        location = request.POST.get('delivery_location')
-        address = request.POST.get('delivery_address', '')
+
+        # Get the location choice (e.g., 'pickup', 'delivery')
+        location_choice = request.POST.get('delivery_location', '').strip()
+        # Get the specific address if they chose delivery
+        address = request.POST.get('delivery_address', '').strip()
 
         if not name:
             error = 'Please enter your name.'
         elif not phone:
             error = 'Enter a valid Safaricom number, e.g. 0712345678.'
-        elif location == 'delivery' and not address:
+        elif location_choice == 'delivery' and not address:
             error = 'Please enter your delivery address.'
         else:
-            # Determine the fee based on the location key
-            # We extract the fee from the LOCATION_CHOICES definition string
+            # 1. Calculate the Fee
             fee = 0.0
-            for key, display_name in Order.LOCATION_CHOICES:
-                if key == location:
-                    match = re.search(r'KES (\d+)', display_name)
-                    if match:
-                        fee = float(match.group(1))
-                    break
 
-            if location == 'delivery':
+            if location_choice == 'delivery':
                 fee = 5.0  # Force Home Delivery fee
+            else:
+                # Extract fee from the LOCATION_CHOICES string (e.g., "CBD Pickup (KES 0)")
+                for key, display_name in Order.LOCATION_CHOICES:
+                    if key == location_choice:
+                        match = re.search(r'KES (\d+)', display_name)
+                        if match:
+                            fee = float(match.group(1))
+                        break
 
             grand_total = float(total) + fee
 
+            # 2. Determine what to save in the 'delivery_location' field
+            # If they chose delivery, we want the admin to see the actual street/estate.
+            # If it's pickup, we just show the pickup point name.
+            if location_choice == 'delivery':
+                final_location = address
+            else:
+                # Get the display name for the pickup point (e.g., "CBD Pickup")
+                final_location = dict(Order.LOCATION_CHOICES).get(location_choice, location_choice)
+
+            # 3. Create the Order
             order = Order.objects.create(
                 full_name=name,
                 phone=phone,
                 total=grand_total,
-                delivery_location=location,
+                delivery_location=final_location,  # This is what the Admin will see!
                 delivery_fee=fee,
-                delivery_address=address
+                delivery_address=address  # Keep the original address field too, just in case
             )
+
             for i in items:
                 OrderItem.objects.create(
                     order=order, size_stock_id=i['id'], name=i['name'],

@@ -1,0 +1,70 @@
+/* --- ShoePalace Custom Admin Styling (Light Theme) --- */
+
+/* 1. Global Font */
+body, h1, h2, h3, h4, h5, h6, .module caption, .inline-group h2, #header, #branding h1 a, #user-tools {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* 2. White Header with a subtle shadow */
+#header {
+    background: #ffffff !important;
+    color: #1a1a1a !important;
+    padding: 15px 40px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* Slight shadow to separate it from the page */
+    border-bottom: 1px solid #eaeaea;
+}
+
+/* 3. Dark Text for the Site Name */
+#branding h1, #branding h1 a:link, #branding h1 a:visited {
+    color: #1a1a1a !important;
+    font-weight: 700;
+}
+
+/* 4. Top Right Links (Welcome, View Site, etc.) */
+#user-tools a {
+    color: #6b7280 !important; /* Gray text */
+    text-decoration: none;
+    font-weight: 500;
+}
+#user-tools a:hover {
+    color: #1a1a1a !important; /* Turns black on hover */
+}
+
+/* 5. Light Gray Background for the whole page */
+#content {
+    background-color: #f8f9fa !important;
+}
+
+/* 6. White Cards for Modules (matches your storefront product cards) */
+.module {
+    background: #ffffff !important;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    border: 1px solid #eaeaea;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+/* 7. Blue Module Headers */
+.module h2, .module caption, .inline-group h2 {
+    background: #3b82f6 !important; /* Your storefront blue */
+    color: white !important;
+    font-weight: 600;
+    padding: 10px 15px !important;
+}
+
+/* 8. Green "Add" Links */
+.addlink {
+    background: #10b981 !important;
+    color: white !important;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+/* 9. Dark Gray "Change" Links */
+.changelink {
+    color: #6b7280 !important;
+    font-weight: 600;
+}

@@ -125,6 +125,6 @@ JAZZMIN_SETTINGS = {
 
     # UI Tweaks
     "changeform_format": "horizontal_tabs",  # Makes forms look like tabs
-    "custom_css": "admin/admin-custom.css",  # If you want to keep your extra CSS
+    "custom_css": "admin/custom_admin.css",  # If you want to keep your extra CSS
 }
 
