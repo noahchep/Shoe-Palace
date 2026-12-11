@@ -9,7 +9,6 @@ load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = 'django-insecure-$z!xrw+qb91py0(-!4ta*)cxtp4g1t9j0%n6iz8)+))f*bkv85'
 
-# Use environment variable for DEBUG, defaulting to False for production
 DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.io',
@@ -24,26 +23,21 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 INSTALLED_APPS = [
-    # --- Cloudinary must be BEFORE staticfiles ---
     'cloudinary_storage',
-
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-
     'django.contrib.staticfiles',
-
     'cloudinary',
-
     'app.apps.AppConfig',
     'orders',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # Must be after SecurityMiddleware
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -89,17 +83,13 @@ TIME_ZONE = 'Africa/Nairobi'
 USE_I18N = True
 USE_TZ = True
 
-# --- STATIC FILES (CSS, JavaScript) ---
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
-# --- MEDIA FILES (User uploads) ---
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# --- MODERN STORAGE CONFIGURATION (Django 4.2+) ---
-# This replaces STATICFILES_STORAGE and DEFAULT_FILE_STORAGE
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
@@ -109,13 +99,15 @@ STORAGES = {
     },
 }
 
+# ✅ KEY FIX: Shim layer, allows old version cloudinary_storage to read the setting
+STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
+
 EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
 ANYMAIL = {
     "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"),
 }
 DEFAULT_FROM_EMAIL = "onboarding@resend.dev"
 
-# M-Pesa (Daraja)
 MPESA_ENV = os.environ.get('MPESA_ENV', 'sandbox')
 MPESA_CONSUMER_KEY = os.environ.get('MPESA_CONSUMER_KEY', '')
 MPESA_CONSUMER_SECRET = os.environ.get('MPESA_CONSUMER_SECRET', '')
@@ -140,14 +132,12 @@ JAZZMIN_SETTINGS = {
     "custom_css": "admin/custom_admin.css",
 }
 
-# --- CLOUDINARY CONFIGURATION ---
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'q52mckmr',
     'API_KEY': '169814851643131',
     'API_SECRET': 'EXAOb4S6pV1eWx6FeEKbfucF7z0',
 }
 
-# --- LOGGING (Helps debug production errors) ---
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
