@@ -30,7 +30,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
 
-    'whitenoise.runserver_nostatic',  # <--- Added to prevent conflict
+    # REMOVED: 'whitenoise.runserver_nostatic',
     'django.contrib.staticfiles',
 
     'cloudinary',
