@@ -17,13 +17,10 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.ngrok-free.dev',
     'https://*.ngrok.app',
     'https://*.ngrok.io',
-    'https://shoe-palace.onrender.com',  # <--- Added for live site
+    'https://shoe-palace.onrender.com',
 ]
 
 INSTALLED_APPS = [
-    # --- CRITICAL: Cloudinary must be above staticfiles ---
-    'cloudinary_storage',
-
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -31,23 +28,23 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    'cloudinary',  # <--- Added
+    # Cloudinary apps (must be after staticfiles)
+    'cloudinary_storage',
+    'cloudinary',
 
     'app.apps.AppConfig',
     'orders',
 ]
 
 MIDDLEWARE = [
-
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # <--- WhiteNoise must be here
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-
 ]
 
 ROOT_URLCONF = 'shoepalace.urls'
@@ -74,6 +71,7 @@ DATABASES = {
         default=f"sqlite:///{os.path.join(BASE_DIR, 'db.sqlite3')}"
     )
 }
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -117,28 +115,20 @@ MPESA_TILL_NUMBER = os.environ.get('MPESA_TILL_NUMBER', '1996324')
 MPESA_PASSKEY = os.environ.get('MPESA_PASSKEY', '')
 MPESA_CALLBACK_URL = os.environ.get('MPESA_CALLBACK_URL', '')
 
-# Where to redirect users who need to log in
 LOGIN_URL = 'login'
-
-# Where to send them after a successful login (if no 'next' parameter is provided)
 LOGIN_REDIRECT_URL = 'catalog:product_list'
 
 JAZZMIN_SETTINGS = {
-    # Title & Branding
     "site_title": "ShoePalace Admin",
     "site_header": "ShoePalace",
     "site_brand": "👟 ShoePalace",
     "welcome_sign": "Welcome to the ShoePalace Dashboard",
     "copyright": "ShoePalace Ltd",
-
-    # Sidebar & Navigation
     "show_sidebar": True,
     "navigation_expanded": True,
     "order_with_respect_to": ["app", "auth", "orders"],
-
-    # UI Tweaks
-    "changeform_format": "horizontal_tabs",  # Makes forms look like tabs
-    "custom_css": "admin/custom_admin.css",  # If you want to keep your extra CSS
+    "changeform_format": "horizontal_tabs",
+    "custom_css": "admin/custom_admin.css",
 }
 
 # --- CLOUDINARY CONFIGURATION ---
@@ -149,5 +139,4 @@ CLOUDINARY_STORAGE = {
 }
 
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
-MEDIA_URL = '/media/'  # <--- ADDED THIS LINE
 # --------------------------------
