@@ -4,23 +4,25 @@ from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = 'django-insecure-$z!xrw+qb91py0(-!4ta*)cxtp4g1t9j0%n6iz8)+))f*bkv85'
 DEBUG = False
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.io','shoe-palace.onrender.com']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.io',
+                 'shoe-palace.onrender.com']
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.ngrok-free.app',
     'https://*.ngrok-free.dev',
     'https://*.ngrok.app',
     'https://*.ngrok.io',
-    'https://shoe-palace.onrender.com', # <--- Added for live site
+    'https://shoe-palace.onrender.com',  # <--- Added for live site
 ]
 
 INSTALLED_APPS = [
+    # --- CRITICAL: Cloudinary must be above staticfiles ---
+    'cloudinary_storage',
 
     'django.contrib.admin',
     'django.contrib.auth',
@@ -28,6 +30,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    'cloudinary',  # <--- Added
+
     'app.apps.AppConfig',
     'orders',
 ]
@@ -111,7 +116,6 @@ MPESA_SHORTCODE = os.environ.get('MPESA_SHORTCODE', '1527375')
 MPESA_TILL_NUMBER = os.environ.get('MPESA_TILL_NUMBER', '1996324')
 MPESA_PASSKEY = os.environ.get('MPESA_PASSKEY', '')
 MPESA_CALLBACK_URL = os.environ.get('MPESA_CALLBACK_URL', '')
-
 
 # Where to redirect users who need to log in
 LOGIN_URL = 'login'
