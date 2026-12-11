@@ -88,13 +88,19 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-DEFAULT_FROM_EMAIL = 'noahchepkonga1@gmail.com'
-EMAIL_HOST_USER = 'noahchepkonga1@gmail.com'  # <--- Your Gmail address
-EMAIL_HOST_PASSWORD = 'srzdzammrbaxeoju' # <--- The 16-letter App Password (no spaces)
+EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+ANYMAIL = {
+    "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"),
+}
+DEFAULT_FROM_EMAIL = "onboarding@resend.dev"
+
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = 'smtp.gmail.com'
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# DEFAULT_FROM_EMAIL = 'noahchepkonga1@gmail.com'
+# EMAIL_HOST_USER = 'noahchepkonga1@gmail.com'  # <--- Your Gmail address
+# EMAIL_HOST_PASSWORD = 'srzdzammrbaxeoju' # <--- The 16-letter App Password (no spaces)
 
 # M-Pesa (Daraja)
 MPESA_ENV = os.environ.get('MPESA_ENV', 'sandbox')
