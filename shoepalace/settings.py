@@ -95,7 +95,8 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # Changed from CompressedManifestStaticFilesStorage to fix missing icon-debug.svg
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
