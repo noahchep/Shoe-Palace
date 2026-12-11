@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = 'django-insecure-$z!xrw+qb91py0(-!4ta*)cxtp4g1t9j0%n6iz8)+))f*bkv85'
-DEBUG = True
+DEBUG = False
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.io','shoe-palace.onrender.com']
 
 CSRF_TRUSTED_ORIGINS = [
@@ -17,6 +17,7 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.ngrok-free.dev',
     'https://*.ngrok.app',
     'https://*.ngrok.io',
+    'https://shoe-palace.onrender.com', # <--- Added for live site
 ]
 
 INSTALLED_APPS = [
@@ -136,3 +137,12 @@ JAZZMIN_SETTINGS = {
     "custom_css": "admin/custom_admin.css",  # If you want to keep your extra CSS
 }
 
+# --- CLOUDINARY CONFIGURATION ---
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': 'q52mckmr',
+    'API_KEY': '169814851643131',
+    'API_SECRET': 'EXAOb4S6pV1eWx6FeEKbfucF7z0',
+}
+
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+# --------------------------------
