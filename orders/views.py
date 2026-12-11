@@ -248,7 +248,7 @@ Order Summary:
 {' - Address: ' + order.delivery_address if order.delivery_address else ''}
 
 You can view your receipt by clicking the link below:
-http://127.0.0.1:8000/cart/receipt/{order.id}/
+https://shoe-palace.onrender.com/cart/receipt/{order.id}/
 
 Thank you for shopping with us!
 ShoePalace Team
@@ -256,9 +256,9 @@ ShoePalace Team
                 send_mail(
                     subject,
                     message,
-                    settings.EMAIL_HOST_USER,
-                    [settings.EMAIL_HOST_USER],
-                    fail_silently=True,
+                    settings.DEFAULT_FROM_EMAIL, # Fixed: Uses your verified Resend sender
+                    [settings.DEFAULT_FROM_EMAIL], # Fixed: Sends to you for testing
+                    fail_silently=False,         # Fixed: Shows errors in Render logs if it fails
                 )
             except Exception as e:
                 print(f"Email failed to send: {e}")
