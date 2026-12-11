@@ -142,6 +142,7 @@ def checkout(request):
 
             # 3. Create the Order
             order = Order.objects.create(
+                user=request.user,  # <-- Save the logged-in user
                 full_name=name,
                 phone=phone,
                 total=grand_total,
@@ -253,12 +254,16 @@ https://shoe-palace.onrender.com/cart/receipt/{order.id}/
 Thank you for shopping with us!
 ShoePalace Team
                 """
+
+                # Fetch the email from the logged-in user's profile
+                recipient_email = order.user.email if order.user and order.user.email else settings.DEFAULT_FROM_EMAIL
+
                 send_mail(
                     subject,
                     message,
-                    settings.DEFAULT_FROM_EMAIL, # Fixed: Uses your verified Resend sender
-                    [settings.DEFAULT_FROM_EMAIL], # Fixed: Sends to you for testing
-                    fail_silently=False,         # Fixed: Shows errors in Render logs if it fails
+                    settings.DEFAULT_FROM_EMAIL,  # Your verified Resend sender
+                    [recipient_email],  # Send to the customer's profile email
+                    fail_silently=False,
                 )
             except Exception as e:
                 print(f"Email failed to send: {e}")

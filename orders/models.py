@@ -1,8 +1,12 @@
 from django.db import models
+from django.contrib.auth.models import User  # Added import
 
 
 class Order(models.Model):
     STATUS = [('pending', 'Pending'), ('paid', 'Paid'), ('failed', 'Failed')]
+
+    # Added ForeignKey to link the order to the logged-in user
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
 
     full_name = models.CharField(max_length=100)
     phone = models.CharField(max_length=12)
