@@ -7,20 +7,57 @@
         <p><strong>Phone:</strong> {{ order.phone }}</p>
         <p><strong>Status:</strong> {{ order.get_status_display }}</p>
         <p><strong>M-Pesa Receipt:</strong> {{ order.mpesa_receipt|default:"Pending" }}</p>
+
         <hr>
+
         <h4>Items</h4>
-        <ul>
-            {% for item in order.items.all %}
-                <li>{{ item.quantity }} x {{ item.name }} (Size {{ item.size }}) - KES {{ item.price }}</li>
+        <ul class="list-unstyled">
+            <!-- CHANGED: Loop through 'items' instead of 'order.items.all' -->
+            {% for item in items %}
+                <li class="d-flex align-items-center mb-3">
+                    <!-- Image Section -->
+                    {% if item.image_url %}
+                        <img src="{{ item.image_url }}" alt="{{ item.name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+                    {% else %}
+                        <div style="width: 60px; height: 60px; background: #f0f0f0; border-radius: 8px; margin-right: 15px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #888;">No Img</div>
+                    {% endif %}
+
+                    <!-- Item Details -->
+                    <div>
+                        <strong>{{ item.name }}</strong> (Size {{ item.size }})<br>
+                        <span class="text-muted">{{ item.quantity }} x KES {{ item.price }}</span>
+                    </div>
+                </li>
             {% endfor %}
         </ul>
+
         <hr>
+
         <p><strong>Delivery/Pickup:</strong> {{ order.get_delivery_location_display }}</p>
         {% if order.delivery_address %}
             <p><strong>Address:</strong> {{ order.delivery_address }}</p>
         {% endif %}
         <p><strong>Delivery Fee:</strong> KES {{ order.delivery_fee }}</p>
         <h5 class="mt-3">Total Paid: <strong>KES {{ order.total }}</strong></h5>
+
+        <hr>
+
+        <!-- Support / Inquiries Section -->
+        <div class="text-center mt-4">
+            <p class="mb-1 text-muted">Have questions about your order?</p>
+            <p class="mb-0">
+                <strong>Call us at:</strong>
+                <!-- PUT YOUR ACTUAL SUPPORT NUMBER HERE -->
+                <a href="tel:+254759768770" class="text-decoration-none fw-bold">+254 759 768 770</a>
+            </p>
+            <p class="text-muted small mt-1">Available Mon-Sat, 9am - 6pm</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-4 d-flex justify-content-between">
+            <button onclick="window.print()" class="btn btn-outline-secondary w-50 me-2">Print Receipt</button>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn-dark w-50 ms-2">Continue Shopping</a>
+        </div>
     </div>
 </div>
 {% endblock %}

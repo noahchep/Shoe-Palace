@@ -25,7 +25,7 @@ def get_access_token():
 def stk_push(phone, amount, reference, description):
     timestamp = timezone.localtime().strftime('%Y%m%d%H%M%S')
 
-    # Password is calculated using the STORE NUMBER
+    # Use the Store Number (Shortcode) for the password
     password = base64.b64encode(
         f'{settings.MPESA_SHORTCODE}{settings.MPESA_PASSKEY}{timestamp}'.encode()
     ).decode()
@@ -43,13 +43,19 @@ def stk_push(phone, amount, reference, description):
         'AccountReference': reference[:12],
         'TransactionDesc': description[:13],
     }
+    # ... rest of the code
 
+    # 3. Added ngrok header to skip warning page
     r = requests.post(
         f'{_base_url()}/mpesa/stkpush/v1/processrequest',
         json=payload,
-        headers={'Authorization': f'Bearer {get_access_token()}'},
+        headers={
+            'Authorization': f'Bearer {get_access_token()}',
+            'ngrok-skip-browser-warning': 'true'
+        },
         timeout=30,
     )
+
     print("STK STATUS:", r.status_code)
     print("STK RESPONSE:", r.text)
     try:

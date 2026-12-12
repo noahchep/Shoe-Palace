@@ -103,9 +103,7 @@ def checkout(request):
         name = request.POST.get('full_name', '').strip()
         phone = normalize_phone(request.POST.get('phone', ''))
 
-        # Get the location choice (e.g., 'pickup', 'delivery')
         location_choice = request.POST.get('delivery_location', '').strip()
-        # Get the specific address if they chose delivery
         address = request.POST.get('delivery_address', '').strip()
 
         if not name:
@@ -115,13 +113,11 @@ def checkout(request):
         elif location_choice == 'delivery' and not address:
             error = 'Please enter your delivery address.'
         else:
-            # 1. Calculate the Fee
             fee = 0.0
 
             if location_choice == 'delivery':
-                fee = 5.0  # Force Home Delivery fee
+                fee = 5.0
             else:
-                # Extract fee from the LOCATION_CHOICES string (e.g., "CBD Pickup (KES 0)")
                 for key, display_name in Order.LOCATION_CHOICES:
                     if key == location_choice:
                         match = re.search(r'KES (\d+)', display_name)
@@ -131,24 +127,19 @@ def checkout(request):
 
             grand_total = float(total) + fee
 
-            # 2. Determine what to save in the 'delivery_location' field
-            # If they chose delivery, we want the admin to see the actual street/estate.
-            # If it's pickup, we just show the pickup point name.
             if location_choice == 'delivery':
                 final_location = address
             else:
-                # Get the display name for the pickup point (e.g., "CBD Pickup")
                 final_location = dict(Order.LOCATION_CHOICES).get(location_choice, location_choice)
 
-            # 3. Create the Order
             order = Order.objects.create(
-                user=request.user,  # <-- Save the logged-in user
+                user=request.user,
                 full_name=name,
                 phone=phone,
                 total=grand_total,
-                delivery_location=final_location,  # This is what the Admin will see!
+                delivery_location=final_location,
                 delivery_fee=fee,
-                delivery_address=address  # Keep the original address field too, just in case
+                delivery_address=address
             )
 
             for i in items:
@@ -159,7 +150,6 @@ def checkout(request):
                 )
             return redirect('cart:pay', order_id=order.id)
 
-    # Pass the choices to the template to render the dropdown
     locations = Order.LOCATION_CHOICES
     return render(request, 'cart/checkout.html',
                   {'items': items, 'total': total, 'error': error, 'locations': locations})
@@ -202,9 +192,23 @@ def payment_status(request, order_id):
 
 
 def receipt(request, order_id):
-    """View for the customer to see and print their receipt."""
     order = get_object_or_404(Order, id=order_id)
-    return render(request, 'cart/receipt.html', {'order': order})
+
+    # Safely attach the image to each item before sending to template
+    items = order.items.all()
+    for item in items:
+        size = SizeStock.objects.filter(id=item.size_stock_id).first()
+        if size:
+            variant = _parent(size)
+            # THE FIX: Look for the image on the variant, not the shoe
+            if variant and hasattr(variant, 'image') and variant.image:
+                item.image_url = variant.image.url
+            else:
+                item.image_url = None
+        else:
+            item.image_url = None
+
+    return render(request, 'cart/receipt.html', {'order': order, 'items': items})
 
 
 @csrf_exempt
@@ -217,6 +221,7 @@ def payment_callback(request):
         return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Bad payload'})
 
     order = Order.objects.filter(mpesa_checkout_id=data.get('CheckoutRequestID')).first()
+
     if order and order.status == 'pending':
         if data.get('ResultCode') == 0:
             items = data.get('CallbackMetadata', {}).get('Item', [])
@@ -227,15 +232,16 @@ def payment_callback(request):
                 order.mpesa_receipt = str(meta.get('MpesaReceiptNumber', ''))
                 order.save()
 
-                # Deduct stock
                 for item in order.items.all():
                     SizeStock.objects.filter(
                         id=item.size_stock_id, stock__gte=item.quantity
                     ).update(stock=F('stock') - item.quantity)
 
-            # --- Send Email Notification ---
             try:
                 subject = f"ShoePalace Order #{order.id} - Payment Received"
+                domain = request.get_host()
+                receipt_url = f"https://{domain}/cart/receipt/{order.id}/"
+
                 message = f"""
 Hello {order.full_name},
 
@@ -249,25 +255,23 @@ Order Summary:
 {' - Address: ' + order.delivery_address if order.delivery_address else ''}
 
 You can view your receipt by clicking the link below:
-https://shoe-palace.onrender.com/cart/receipt/{order.id}/
+{receipt_url}
 
 Thank you for shopping with us!
 ShoePalace Team
                 """
 
-                # Fetch the email from the logged-in user's profile
                 recipient_email = order.user.email if order.user and order.user.email else settings.DEFAULT_FROM_EMAIL
 
                 send_mail(
                     subject,
                     message,
-                    settings.DEFAULT_FROM_EMAIL,  # Your verified Resend sender
-                    [recipient_email],  # Send to the customer's profile email
+                    settings.DEFAULT_FROM_EMAIL,
+                    [recipient_email],
                     fail_silently=False,
                 )
             except Exception as e:
                 print(f"Email failed to send: {e}")
-            # --------------------------------
 
         else:
             order.status = 'failed'

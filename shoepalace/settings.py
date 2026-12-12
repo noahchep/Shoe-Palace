@@ -1,49 +1,44 @@
 import os
 from pathlib import Path
 
-import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = 'django-insecure-$z!xrw+qb91py0(-!4ta*)cxtp4g1t9j0%n6iz8)+))f*bkv85'
-
-DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
-
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.io',
-                 'shoe-palace.onrender.com']
+DEBUG = True
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.io']
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.ngrok-free.app',
     'https://*.ngrok-free.dev',
     'https://*.ngrok.app',
     'https://*.ngrok.io',
-    'https://shoe-palace.onrender.com',
 ]
 
 INSTALLED_APPS = [
-    'cloudinary_storage',
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'cloudinary',
     'app.apps.AppConfig',
     'orders',
 ]
 
 MIDDLEWARE = [
+
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
 ]
 
 ROOT_URLCONF = 'shoepalace.urls'
@@ -66,9 +61,10 @@ TEMPLATES = [
 WSGI_APPLICATION = 'shoepalace.wsgi.application'
 
 DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{os.path.join(BASE_DIR, 'db.sqlite3')}"
-    )
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -90,25 +86,15 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-STORAGES = {
-    "default": {
-        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
-    },
-    "staticfiles": {
-        # Changed from CompressedManifestStaticFilesStorage to fix missing icon-debug.svg
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
-    },
-}
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+DEFAULT_FROM_EMAIL = 'noahchepkonga1@gmail.com'
+EMAIL_HOST_USER = 'noahchepkonga1@gmail.com'  # <--- Your Gmail address
+EMAIL_HOST_PASSWORD = 'srzdzammrbaxeoju' # <--- The 16-letter App Password (no spaces)
 
-# ✅ KEY FIX: Shim layer, allows old version cloudinary_storage to read the setting
-STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
-
-EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
-ANYMAIL = {
-    "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"),
-}
-DEFAULT_FROM_EMAIL = "onboarding@resend.dev"
-
+# M-Pesa (Daraja)
 MPESA_ENV = os.environ.get('MPESA_ENV', 'sandbox')
 MPESA_CONSUMER_KEY = os.environ.get('MPESA_CONSUMER_KEY', '')
 MPESA_CONSUMER_SECRET = os.environ.get('MPESA_CONSUMER_SECRET', '')
@@ -117,38 +103,28 @@ MPESA_TILL_NUMBER = os.environ.get('MPESA_TILL_NUMBER', '1996324')
 MPESA_PASSKEY = os.environ.get('MPESA_PASSKEY', '')
 MPESA_CALLBACK_URL = os.environ.get('MPESA_CALLBACK_URL', '')
 
+
+# Where to redirect users who need to log in
 LOGIN_URL = 'login'
+
+# Where to send them after a successful login (if no 'next' parameter is provided)
 LOGIN_REDIRECT_URL = 'catalog:product_list'
 
 JAZZMIN_SETTINGS = {
+    # Title & Branding
     "site_title": "ShoePalace Admin",
     "site_header": "ShoePalace",
     "site_brand": "👟 ShoePalace",
     "welcome_sign": "Welcome to the ShoePalace Dashboard",
     "copyright": "ShoePalace Ltd",
+
+    # Sidebar & Navigation
     "show_sidebar": True,
     "navigation_expanded": True,
     "order_with_respect_to": ["app", "auth", "orders"],
-    "changeform_format": "horizontal_tabs",
-    "custom_css": "admin/custom_admin.css",
+
+    # UI Tweaks
+    "changeform_format": "horizontal_tabs",  # Makes forms look like tabs
+    "custom_css": "admin/custom_admin.css",  # If you want to keep your extra CSS
 }
 
-CLOUDINARY_STORAGE = {
-    'CLOUD_NAME': 'q52mckmr',
-    'API_KEY': '169814851643131',
-    'API_SECRET': 'EXAOb4S6pV1eWx6FeEKbfucF7z0',
-}
-
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-        },
-    },
-    'root': {
-        'handlers': ['console'],
-        'level': 'INFO',
-    },
-}
